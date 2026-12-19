@@ -543,19 +543,19 @@ Hasil notebook:
 
 | Metrik | Hasil |
 |---|---:|
-| Accuracy data uji | 0,6781 |
-| Rata-rata 5-fold CV Macro-F1 | 0,6778 |
-| Standar deviasi CV | 0,0032 |
+| Accuracy data uji | 0,7452 |
+| Macro F1 data uji | 0,62 |
+| Skor CV terbaik (GridSearchCV, f1_macro) | 0,8353 |
 
-Artinya, sekitar **67,81% prediksi model pada data uji benar**.
+Artinya, sekitar **74,52% prediksi model pada data uji benar**. Angka accuracy ini perlu dibaca bersama Macro F1 dan hasil per kelas karena kelas Netral mendominasi data uji.
 
 ### Hasil per kelas
 
 | Kelas | Precision | Recall | F1-Score | Support |
 |---|---:|---:|---:|---:|
-| Negatif | 0,67 | 0,72 | 0,69 | 1.934 |
-| Netral | 0,71 | 0,67 | 0,69 | 2.457 |
-| Positif | 0,62 | 0,63 | 0,63 | 1.126 |
+| Negatif | 0,28 | 0,74 | 0,41 | 369 |
+| Netral | 0,94 | 0,74 | 0,83 | 4.436 |
+| Positif | 0,54 | 0,80 | 0,64 | 712 |
 
 ### Arti istilahnya
 
@@ -569,13 +569,13 @@ Artinya, sekitar **67,81% prediksi model pada data uji benar**.
 
 Interpretasi sederhananya:
 
-- Kelas Netral cukup mudah ditebak dengan precision 0,71.
-- Kelas Negatif paling berhasil ditemukan dengan recall 0,72.
-- Kelas Positif paling sulit, dengan F1-Score 0,63. Ini masuk akal karena jumlah contoh Positif paling sedikit.
+- Kelas Netral memiliki precision tertinggi, yaitu 0,94, dengan recall 0,74.
+- Kelas Negatif paling sulit dikenali dengan F1-Score 0,41. Recall-nya cukup tinggi (0,74), tetapi precision-nya rendah (0,28), artinya banyak prediksi Negatif yang tidak tepat.
+- Kelas Positif berada di tengah dengan F1-Score 0,64, precision 0,54, dan recall 0,80.
 
 ### Catatan metodologi cross-validation di notebook
 
-Validasi silang pada tahap evaluasi memakai TF-IDF terpisah dan `MultinomialNB(alpha=1.0)`. Jadi nilai CV tersebut berfungsi sebagai pemeriksaan stabilitas tambahan, sedangkan model utama memakai `alpha=0.1` dari hasil tuning.
+Skor CV terbaik yang tersimpan pada output notebook adalah 0,8353 dari GridSearchCV dengan metrik `f1_macro`. Nilai ini merupakan estimasi selama pemilihan parameter pada data latih, sedangkan angka final model tetap dibaca dari data uji pada tabel di atas.
 
 ---
 
@@ -618,11 +618,11 @@ Hasilnya:
 
 | Kalimat | Prediksi | Keyakinan |
 |---|---|---:|
-| “Alhamdulillah hujan turun di Kalimantan, semoga asap karhutla segera padam.” | Positif | 98,8% |
+| “Alhamdulillah hujan turun di Kalimantan, semoga asap karhutla segera padam.” | Positif | 99,9% |
 | “Asap kebakaran hutan makin parah, sesak napas dan pemerintah lambat menangani!” | Negatif | 99,4% |
-| “BMKG melaporkan adanya 120 titik panas di wilayah Sumatera Selatan hari ini.” | Netral | 40,2% |
+| “BMKG melaporkan adanya 120 titik panas di wilayah Sumatera Selatan hari ini.” | Netral | 62,2% |
 
-Perhatikan kalimat ketiga. Walaupun prediksinya Netral, keyakinannya hanya 40,2%. Artinya model masih cukup ragu. Netral hanya merupakan kelas yang paling mungkin menurut model, bukan jawaban yang sangat pasti.
+Perhatikan kalimat ketiga. Walaupun prediksinya Netral, keyakinannya hanya 62,2%. Artinya model masih cukup ragu. Netral hanya merupakan kelas yang paling mungkin menurut model, bukan jawaban yang sangat pasti.
 
 ---
 
@@ -705,7 +705,7 @@ Ringkasan proses dari awal sampai akhir:
 ## Keterbatasan yang Sebaiknya Dipahami
 
 1. **Label masih berasal dari lexicon.**  
-   Accuracy 67,81% terutama menunjukkan kemampuan model meniru pola label yang tersedia, bukan membuktikan label tersebut selalu sesuai penilaian manusia.
+   Accuracy 74,52% terutama menunjukkan kemampuan model meniru pola label yang tersedia, bukan membuktikan label tersebut selalu sesuai penilaian manusia.
 
 2. **Bahasa komentar masih berupa asumsi dari proses scraping.**  
    Verifikasi manual tetap diperlukan jika ingin kualitas data lebih kuat.
@@ -713,8 +713,8 @@ Ringkasan proses dari awal sampai akhir:
 3. **Data komentar bergantung pada video sumber.**  
    Komentar pada satu video tertentu dapat memiliki konteks yang berbeda dari video lain.
 
-4. **Kelas Positif lebih sulit dikenali.**  
-   Jumlah data Positif paling sedikit dan F1-Score-nya hanya 0,63.
+4. **Kelas Negatif paling sulit dikenali.**  
+   F1-Score Negatif hanya 0,41 dengan precision 0,28, sehingga banyak prediksi Negatif yang tidak tepat.
 
 5. **Perlu pengecekan duplikat pasca-preprocessing.**  
    Notebook sudah menghapus `clean_text` yang kembar di seluruh data sebelum pembagian latih/uji. Ini membantu mengurangi kemungkinan teks yang sama muncul di kedua sisi.
@@ -732,7 +732,7 @@ Notebook ini membangun pipeline klasifikasi sentimen secara lengkap:
 5. Menyeimbangkan kelas menggunakan oversampling.
 6. Mengubah teks menjadi angka menggunakan TF-IDF.
 7. Melatih Multinomial Naive Bayes dengan alpha terbaik 0,1.
-8. Mendapatkan accuracy data uji sebesar 67,81%.
+8. Mendapatkan accuracy data uji sebesar 74,52%.
 9. Menguji model pada kalimat baru.
 10. Menyimpan model dan vectorizer agar dapat digunakan kembali.
 
