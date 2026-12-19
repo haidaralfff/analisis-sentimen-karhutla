@@ -10,5 +10,6 @@ template artikel jurnal/
 .env
 *.env
 data/kamus-kata/
+DESCRIPTION
 models/
 notebook/scraping_youtube_api.ipynb
