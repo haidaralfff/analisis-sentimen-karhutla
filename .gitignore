@@ -7,3 +7,7 @@ venv/
 Thumbs.db
 dataset/
 template artikel jurnal/
+.env
+*.env
+models/
+notebook/scraping_youtube_api.ipynb
