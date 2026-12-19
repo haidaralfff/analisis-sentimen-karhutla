@@ -9,5 +9,6 @@ dataset/
 template artikel jurnal/
 .env
 *.env
+data/kamus-kata/
 models/
 notebook/scraping_youtube_api.ipynb
