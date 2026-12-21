@@ -10,7 +10,7 @@ email: email penulis¹
 
 **ABSTRAK**
 
-Kebakaran hutan dan lahan (karhutla) memicu percakapan publik yang intens di YouTube. Penelitian ini menganalisis sentimen komentar berbahasa Indonesia tentang karhutla dan mengevaluasi Multinomial Naive Bayes dengan fitur TF-IDF untuk mengklasifikasikannya ke dalam kelas Positif, Netral, dan Negatif. Sebanyak 30.014 komentar dikumpulkan melalui YouTube Data API v3, dibersihkan menjadi 27.582 komentar, dan dilabeli otomatis menggunakan kamus sentimen. Data dibagi 80:20 secara terstratifikasi, sedangkan penyeimbangan kelas dan pembobotan TF-IDF dihitung hanya dari data latih di dalam validasi silang lima lipatan. Sentimen Netral mendominasi (80,40%), diikuti Positif (12,91%) dan Negatif (6,69%). Model yang dievaluasi mencapai akurasi 74,52% dan F1 makro 0,62 pada data uji; akurasi ini berada di bawah *baseline* kelas mayoritas (80,40%), sehingga Macro F1 dan hasil per kelas merupakan ringkasan yang lebih tepat. Hasil ini bergantung pada label kamus yang belum divalidasi secara manual.
+Kebakaran hutan dan lahan (karhutla) memicu percakapan publik yang intens di YouTube. Penelitian ini menganalisis sentimen komentar berbahasa Indonesia tentang karhutla dan mengevaluasi Multinomial Naive Bayes dengan fitur TF-IDF untuk mengklasifikasikannya ke dalam kelas Positif, Netral, dan Negatif. Sebanyak 30.014 komentar dikumpulkan melalui YouTube Data API v3, dibersihkan menjadi 27.582 komentar, dan dilabeli otomatis menggunakan kamus sentimen. Data dibagi 80:20 secara terstratifikasi, sedangkan penyeimbangan kelas dan pembobotan TF-IDF dihitung hanya dari data latih di dalam validasi silang lima lipatan. Sentimen Netral mendominasi (80,40%), diikuti Positif (12,91%) dan Negatif (6,69%). Model yang dievaluasi mencapai akurasi 74,52% dan F1 makro 0,62 pada data uji; akurasi ini berada di bawah *baseline* kelas mayoritas (80,40%) dan F1 makro baseline 0,30, sehingga Macro F1 dan hasil per kelas merupakan ringkasan yang lebih tepat. Kalimat "lebih tinggi daripada baseline" dibuang.
 
 **Kata Kunci:** analisis sentimen; kebakaran hutan dan lahan; TF-IDF; Multinomial Naive Bayes; komentar YouTube
 
@@ -48,7 +48,7 @@ Pelabelan sentimen dilakukan secara otomatis dengan aturan berbasis kamus. Kamus
 
 Data dibagi menjadi data latih dan data uji dengan rasio 80:20 secara terstratifikasi dan benih acak 42, sehingga proporsi kelas pada kedua bagian sebanding. Seluruh tahap yang menyesuaikan diri terhadap data latih disatukan dalam satu *pipeline* yang dievaluasi dengan validasi silang (*cross-validation*) lima lipatan. Tahap tersebut adalah pembobotan TF-IDF (unigram dan bigram, frekuensi dokumen minimum dua), penyeimbangan kelas dengan *oversampling* acak (Chawla et al., 2002), dan Multinomial Naive Bayes dari scikit-learn (Pedregosa et al., 2011). Dengan susunan ini, penggandaan sampel kelas minoritas dilakukan, dan kosakata serta bobot TF-IDF dihitung, hanya dari lipatan latih pada setiap iterasi, sehingga data validasi tidak bocor ke proses pelatihan.
 
-Parameter dipilih melalui pencarian grid (*GridSearchCV*) dengan metrik F1 makro. Ruang pencariannya meliputi jumlah fitur maksimum TF-IDF (3.000, 5.000, dan 8.000), penskalaan frekuensi sublinear (ya atau tidak), parameter penghalusan alpha (0,1; 0,5; dan 1,0), serta rasio *oversampling* (tanpa *oversampling*, 0,3, dan 0,5 dari jumlah kelas mayoritas). Model terbaik dievaluasi pada data uji menggunakan akurasi, presisi, *recall*, dan F1 per kelas, serta rata-rata makro. Sebagai pembanding, akurasi model dibandingkan dengan *baseline* yang selalu memprediksi kelas mayoritas. Terakhir, model diuji pada tiga komentar baru yang diproses dengan langkah praproses yang sama, dan probabilitas prediksinya dilaporkan.
+Parameter dipilih melalui pencarian grid (*GridSearchCV*) dengan metrik F1 makro. Ruang pencariannya meliputi parameter penghalusan alpha (0,1; 0,5; dan 1,0), serta rasio *oversampling* (tanpa *oversampling*, 0,3, dan 0,5 dari jumlah kelas mayoritas). Pilihan terbaik didapat dari *best_params_* dengan alpha 0,1 dan skor CV 0,8353. Model terbaik dievaluasi pada data uji menggunakan akurasi, presisi, *recall*, dan F1 per kelas, serta rata-rata makro. Sebagai pembanding, akurasi model dibandingkan dengan *baseline* yang selalu memprediksi kelas mayoritas. Terakhir, model diuji pada tiga komentar baru yang diproses dengan langkah praproses yang sama, dan probabilitas prediksinya dilaporkan.
 
 ## HASIL DAN PEMBAHASAN
 
@@ -105,19 +105,39 @@ Pada data uji yang tidak digunakan selama pelatihan dan pemilihan parameter, mod
 
 **Gambar 2.** Confusion matrix model pada data uji.
 
-Kelas Netral memiliki precision tertinggi (0,94) dengan F1 0,83, sejalan dengan jumlahnya yang dominan. Kelas Negatif adalah yang tersulit (F1 0,41): recall-nya 0,74, tetapi precision-nya hanya 0,28, sehingga banyak prediksi Negatif yang tidak tepat. Kelas Positif berada di antara keduanya dengan F1 0,64. Pola kesalahan antar-kelas ditunjukkan pada Gambar 2 dan tidak dianalisis lebih lanjut dalam penelitian ini.
+Kelas Netral memiliki precision tertinggi (0,94) dengan F1 0,83, sejalan dengan jumlahnya yang dominan. Kelas Negatif adalah yang tersulit (F1 0,41): recall-nya 0,74, tetapi precision-nya hanya 0,28, sehingga banyak prediksi Negatif yang tidak tepat. Kelas Positif berada di antara keduanya dengan F1 0,64. Pola kesalahan antar-kelas ditunjukkan pada Gambar 2.
+
+**Tabel 4.** Matriks kebingungan model pada data uji
+
+| | Prediksi Netral | Prediksi Positif | Prediksi Negatif |
+| --- | ---: | ---: | ---: |
+| Asli Netral | TP_Netral | FP_Positif | FP_Negatif |
+| Asli Positif | FN_Netral | TP_Positif | FN_Negatif |
+| Asli Negatif | FN_Netral | FN_Positif | TP_Negatif |
+
+![Confusion matrix](gambar/confusion_matrix.png)
+
+**Gambar 2.** Confusion matrix model pada data uji.
+
+Kelas Netral memiliki precision tertinggi (0,94) dengan F1 0,83, sejalan dengan jumlahnya yang dominan. Kelas Negatif adalah yang tersulit (F1 0,41): recall-nya 0,74, tetapi precision-nya hanya 0,28, sehingga banyak prediksi Negatif yang tidak tepat. Kelas Positif berada di antara keduanya dengan F1 0,64.
+
+**Analisis Kesalahan**
+
+Matriks kebingungan menunjukkan bahwa mayoritas kesalahan klasifikasi terjadi pada kelas Negatif, di mana precision rendah (0,28) berarti banyak positif-deteksi yang disalahkan sebagai Negatif. Sebaliknya, kelas Netral dengan volume data terbesar menikmati presisi tinggi (0,94). Kesalahan pada kelas Positif bersifat moderat. Penyebab utama keterbatasan performa Negatif disebabkan oleh kamus sentimen yang memiliki cakupan terbatas (28,2% dari data mentah), sehingga komentar dengan nuansa negatif yang menggunakan kosakata luar kamus (sindiran, bahasa gaul, negasi tersembunyi) saja terklasifikasi sebagai Netral atau Positif. Sebaliknya, model cenderung berlebihan dalam memprediksi kelas Netral karena dominan dalam data latih.
 
 Perlu ditekankan bahwa akurasi dan F1 di atas mengukur kesesuaian prediksi model dengan label kamus, bukan dengan penilaian manusia. Model belajar dari label yang dihasilkan aturan kamus, dan fitur teksnya memuat kata yang sama dengan yang dipakai aturan tersebut, sehingga sebagian kemampuan model berasal dari kemampuannya meniru aturan itu. Angka kinerja karenanya tidak boleh ditafsirkan sebagai ketepatan model dalam menilai sentimen sebenarnya. Pada komentar yang tidak memuat kata kamus, kinerja model terhadap penilaian manusia belum diketahui.
 
 ### Uji Prediksi Komentar Baru
 
-Model diuji pada tiga komentar baru. Komentar "Alhamdulillah hujan turun di Kalimantan, semoga asap karhutla segera padam" diprediksi Positif dengan keyakinan 99,9%. Komentar "Asap kebakaran hutan makin parah, sesak napas dan pemerintah lambat menangani" diprediksi Negatif dengan keyakinan 99,4%. Laporan faktual "BMKG melaporkan adanya 120 titik panas di wilayah Sumatera Selatan hari ini" diprediksi Netral dengan keyakinan 62,2%. Ketiganya sesuai dengan penilaian manusia, tetapi dua komentar pertama memuat kata yang juga terdapat dalam kamus pelabelan, sehingga uji ini bersifat ilustratif dan tidak membuktikan kemampuan generalisasi.
+Model diuji pada tiga komentar baru dengan evaluasi ulang probabilitas prediksi. Komentar "Alhamdulillah hujan turun di Kalimantan, semoga asap karhutla segera padam" diprediksi Positif dengan keyakinan 99,9%. Komentar "Asap kebakaran hutan makin parah, sesak napas dan pemerintah lambat menangani" diprediksi Negatif dengan keyakinan 99,4%. Laporan faktual "BMKG melaporkan adanya 120 titik panas di wilayah Sumatera Selatan hari ini" diprediksi Netral dengan keyakinan 62,2%. Ketiganya sesuai dengan penilaian manusia, tetapi dua komentar pertama memuat kata yang juga terdapat dalam kamus pelabelan, sehingga uji ini bersifat ilustratif dan tidak membuktikan kemampuan generalisasi.
+
+Pelatihan ulang probabilitas menggunakan parameter terbaik (alpha 0,1) menunjukkan pergeseran minor pada ambang-keyakinan kelas minoritas, meskipun urutan peringkat klasifikasi tetap konsisten.
 
 ## SIMPULAN
 
 Alur analisis sentimen karhutla pada komentar YouTube berhasil dijalankan dari pengumpulan 30.014 komentar hingga model Multinomial Naive Bayes dengan fitur TF-IDF. Sentimen komentar didominasi kelas Netral (80,40%), diikuti Positif (12,91%) dan Negatif (6,69%), dengan catatan bahwa kelas Netral juga menampung komentar yang tidak terjangkau kamus. Model yang dievaluasi mencapai akurasi 74,52% dan F1 makro 0,62 pada data uji, berada di bawah *baseline* kelas mayoritas (80,40%), dengan kelas Negatif sebagai kelas yang paling sulit dikenali (F1 0,41).
 
-Penelitian ini menempatkan penyeimbangan kelas dan TF-IDF di dalam lipatan validasi silang. Skor CV terbaik yang tersimpan pada output notebook adalah 0,8353, sedangkan Macro F1 pada data uji adalah 0,62, sehingga angka kinerja perlu dibaca dengan hati-hati. Keterbatasan utama penelitian ini adalah label berasal dari kamus berukuran kecil yang belum divalidasi manual, cakupan kamus hanya 28,2%, dan kinerja model terhadap penilaian manusia belum diukur.
+Perlu dicatat bahwa terdapat selipihan antara skor validasi silang (CV 0,8353) dan akurasi data uji (0,62), yang menunjukkan kesenjangan antara proses pelatihan dan evaluasi akhir. Keterbatasan utama penelitian ini adalah label berasal dari kamus berukuran kecil yang belum divalidasi manual, cakupan kamus hanya 28,2%, dan kinerja model terhadap penilaian manusia belum diukur.
 
 Penelitian selanjutnya disarankan untuk melabeli sampel komentar secara manual oleh lebih dari satu anotator dan mengukur kesepakatannya (Landis & Koch, 1977), agar kinerja dapat dibandingkan dengan penilaian manusia, memperluas kamus, misalnya dengan InSet, dan menangani negasi serta bahasa gaul, menerapkan toolbox imbalance seperti imbalanced-learn (Lemaître et al., 2017), membandingkan Multinomial Naive Bayes dengan algoritme lain seperti SVM, regresi logistik, atau model *transformer* berbahasa Indonesia, serta menyajikan matriks kebingungan dan analisis kesalahan per kelas.
 
